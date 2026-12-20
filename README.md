@@ -4,9 +4,21 @@
 
 <h1 align="center">MixPipe</h1>
 <p align="center"><strong>Let the next track come in before the last one ends.</strong></p>
-<p align="center">Android 6+ · Background audio · Local listening statistics · GPL-3.0-or-later</p>
+<p align="center">Android 6+ · Crossfade · Volume normalization · Local listening statistics</p>
+<p align="center">
+  <strong><a href="https://github.com/magination7/MixPipe/releases/download/v0.29.3-mix4/MixPipe-0.29.3-mix4.apk">Download MixPipe mix4 for Android (APK)</a></strong><br>
+  <a href="https://github.com/magination7/MixPipe/releases/latest">Release notes and checksums</a> · <a href="https://github.com/magination7/MixPipe/releases/download/v0.29.3-mix4/MixPipe-0.29.3-mix4-source.zip">Matching source ZIP</a> · <a href="LICENSE">GPL-3.0-or-later</a>
+</p>
 
-MixPipe is an independent Android fork of [NewPipe 0.29.3](https://github.com/TeamNewPipe/NewPipe/tree/v0.29.3). We wanted the last twelve seconds of a song to blend into the next one and the skip button to stay instant. MixPipe lets you set both timings separately.
+MixPipe is an independent Android fork of [NewPipe 0.29.3](https://github.com/TeamNewPipe/NewPipe/tree/v0.29.3). It blends the last twelve seconds of a song into the next one during background playback. Prefer an instant skip? You can set the two transitions separately.
+
+**Start with low phone volume.** Volume normalization is on by default and can boost quiet recordings by up to 20 dB.
+
+<p align="center">
+  <img src="assets/audio-settings.png" width="36%" alt="Audio settings with normalization on, a 12-second automatic crossfade and instant manual skips">
+  &nbsp;
+  <img src="assets/listening-week.png" width="36%" alt="Seven-day listening statistics with sample playback time, plays, channels and active days">
+</p>
 
 **MixPipe is unaffiliated with TeamNewPipe and NewPipe e.V. Neither endorses it.** NewPipe is a [trademark of NewPipe e.V.](https://newpipe-ev.de/policy/trademark/)
 
@@ -45,7 +57,9 @@ The two apps have separate storage. Media files are outside the database transfe
 
 ## Install and update
 
-When a release is available, look for the signed **MixPipe APK** and the **matching source ZIP** together under this repository's Releases. You can also build from source below. MixPipe installs alongside NewPipe using `org.schabi.newpipe.mixpipe`. To update an existing installation, use a newer MixPipe APK signed with the same key. Upstream NewPipe updates do not update MixPipe.
+Open [Releases](https://github.com/magination7/MixPipe/releases/latest) on your phone, download the file ending in `.apk` and open it to install. The matching source ZIP is for anyone who wants to inspect or build the app.
+
+MixPipe installs alongside NewPipe using `org.schabi.newpipe.mixpipe`. To keep your library when updating, install a newer MixPipe APK signed with the same key over your existing copy. Upstream NewPipe updates do not update MixPipe.
 
 The release signing certificate has this SHA-256 fingerprint. You can verify a download with `apksigner verify --print-certs <file.apk>`.
 
@@ -68,7 +82,7 @@ On Windows, use `.\gradlew.bat` in place of `./gradlew`. The debug APK under `ap
 
 YouTube and other services can change how they deliver media. A fresh link can fix an expired URL. A change in the service response can require an extractor update and a new MixPipe build.
 
-Please report MixPipe issues **in this repository**. Include the app version, Android version, playback mode, steps to reproduce and a public example if available. Check copied reports for private URLs and personal details. Keep backup ZIPs, cookies and private links out of public reports.
+Please [report MixPipe issues here](https://github.com/magination7/MixPipe/issues). Include the app version, Android version, playback mode, steps to reproduce and a public example if available. Check copied reports for private URLs and personal details. Keep backup ZIPs, cookies and private links out of public reports.
 
 ## Credits and license
 
