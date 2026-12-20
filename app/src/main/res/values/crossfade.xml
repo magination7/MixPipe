@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="normalize_audio_key" translatable="false">mixpipe_normalize_audio</string>
+    <string name="normalize_audio_title">Volume normalization</string>
+    <string name="normalize_audio_summary">Boost quiet voices and music and soften loud passages. Start with your phone volume low.</string>
+    <string name="crossfade_auto_key" translatable="false">mixpipe_crossfade_auto_seconds</string>
+    <string name="crossfade_manual_key" translatable="false">mixpipe_crossfade_manual_seconds</string>
+    <string name="crossfade_auto_title">Crossfade at the end of a track</string>
+    <string name="crossfade_manual_title">Crossfade when skipping tracks</string>
+    <string name="crossfade_summary">Background audio · 0–15 seconds · 0 turns it off</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mix_transfer_title">Przenieść dane z NewPipe?</string>
+    <string name="mix_transfer_message">W NewPipe otwórz Ustawienia → Kopia zapasowa i przywracanie → Eksportuj dane. Zapisz plik ZIP, a potem wróć do MixPipe, żeby go wybrać.\n\nMasz już kopię? Wybierz ZIP teraz lub zaimportuj go później w ustawieniach.</string>
+    <string name="mix_transfer_open">Otwórz NewPipe</string>
+    <string name="mix_transfer_pick">Wybierz ZIP</string>
+    <string name="mix_transfer_skip">Pomiń</string>
+    <string name="mix_replace_title">Zastąpić bibliotekę MixPipe?</string>
+    <string name="mix_replace_message">Ta kopia zastąpi obecne playlisty, subskrypcje, historię i statystyki MixPipe. Dane nie zostaną połączone. W następnym kroku możesz też wczytać ustawienia.\n\nDane w NewPipe pozostaną bez zmian.</string>
+    <string name="mix_replace_ok">Zastąp bibliotekę</string>
+</resources>

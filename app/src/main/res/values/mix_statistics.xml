@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mix_stats">Statistics</string>
+    <string name="mix_week">7 days</string>
+    <string name="mix_month">30 days</string>
+    <string name="mix_quarter">90 days</string>
+    <string name="mix_all">All time</string>
+    <string name="mix_play_time">Playback time</string>
+    <string name="mix_today">Today</string>
+    <string name="mix_plays">Plays</string>
+    <string name="mix_channels">Channels</string>
+    <string name="mix_days">Active days</string>
+    <string name="mix_top_channels">Top channels</string>
+    <string name="mix_top_tracks">Most played</string>
+    <string name="mix_play_count">Plays · %1$s</string>
+    <string name="mix_seconds">%1$d s</string>
+    <string name="mix_minutes">%1$d min</string>
+    <string name="mix_hours">%1$d h %2$02d min</string>
+    <string name="mix_error">Could not load statistics. Retrying shortly.</string>
+    <string name="mix_empty">No plays in this period. Try a longer range or play something with watch history enabled.</string>
+    <string name="mix_scope">Playback time includes background audio and video since this update. Earlier history counts toward all-time plays. Only the last play of each older item has a known date.</string>
+</resources>

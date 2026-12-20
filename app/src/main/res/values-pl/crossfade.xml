@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="normalize_audio_title">Wyrównywanie głośności</string>
+    <string name="normalize_audio_summary">Wzmacnia cichą mowę i muzykę, a głośne fragmenty ścisza. Na początek ustaw niską głośność telefonu.</string>
+    <string name="crossfade_auto_title">Płynne przejście na końcu utworu</string>
+    <string name="crossfade_manual_title">Płynne przejście przy ręcznej zmianie utworu</string>
+    <string name="crossfade_summary">Dźwięk w tle · 0–15 sekund · 0 wyłącza przejście</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="mixpipe_about_title">O MixPipe</string>
+    <string name="mixpipe_about">Niezależna wersja NewPipe 0.29.3 do słuchania muzyki. Zmiany z 20 grudnia 2026 powstały z pomocą Codex. MixPipe nie jest powiązany z TeamNewPipe ani NewPipe e.V. i nie ma ich rekomendacji. Poniższe linki prowadzą do projektu NewPipe.</string>
+    <string name="mixpipe_license">© Twórcy NewPipe i NewPipe e.V. Zmiany © 2026 twórcy MixPipe. Możesz używać, modyfikować i rozpowszechniać MixPipe na warunkach licencji GNU GPL w wersji 3 lub nowszej. Program jest udostępniany bez gwarancji.</string>
+</resources>

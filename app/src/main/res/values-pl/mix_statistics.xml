@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mix_stats">Statystyki</string>
+    <string name="mix_week">7 dni</string>
+    <string name="mix_month">30 dni</string>
+    <string name="mix_quarter">90 dni</string>
+    <string name="mix_all">Całość</string>
+    <string name="mix_play_time">Czas odtwarzania</string>
+    <string name="mix_today">Dziś</string>
+    <string name="mix_plays">Odtworzenia</string>
+    <string name="mix_channels">Kanały</string>
+    <string name="mix_days">Aktywne dni</string>
+    <string name="mix_top_channels">Najczęstsze kanały</string>
+    <string name="mix_top_tracks">Najczęściej odtwarzane</string>
+    <string name="mix_play_count">Odtworzenia · %1$s</string>
+    <string name="mix_seconds">%1$d s</string>
+    <string name="mix_minutes">%1$d min</string>
+    <string name="mix_hours">%1$d godz. %2$02d min</string>
+    <string name="mix_error">Nie udało się wczytać statystyk. Za chwilę spróbujemy ponownie.</string>
+    <string name="mix_empty">Brak odtworzeń w tym okresie. Wybierz dłuższy okres lub włącz historię i odtwórz coś.</string>
+    <string name="mix_scope">Czas obejmuje odtwarzanie audio w tle i filmów od tej aktualizacji. Starsze odtworzenia wliczają się do sumy. Dla każdej starszej pozycji znamy tylko datę ostatniego odtworzenia.</string>
+</resources>

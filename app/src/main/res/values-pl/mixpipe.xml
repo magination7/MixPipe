@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mixpipe_support_upstream">Wesprzyj NewPipe</string>
+    <string name="mixpipe_search_playlists">Szukaj na liście playlist</string>
+    <string name="mixpipe_report_notice">Przed udostępnieniem raportu usuń prywatne linki i dane osobowe. Problemy z MixPipe zgłaszaj twórcom MixPipe, a nie zespołowi NewPipe.</string>
+</resources>

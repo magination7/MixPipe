@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mixpipe_support_upstream">Donate to NewPipe</string>
+    <string name="mixpipe_search_playlists">Search playlists</string>
+    <string name="mixpipe_report_notice">Review the report for private links or personal information before sharing it with MixPipe. Please keep MixPipe reports out of the NewPipe issue tracker.</string>
+</resources>

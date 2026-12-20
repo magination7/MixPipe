@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mix_transfer_title">Import from NewPipe?</string>
+    <string name="mix_transfer_message">In NewPipe, go to Settings → Backup and restore → Export database. Save the ZIP, then come back to MixPipe to select it.\n\nAlready have a backup? Choose the ZIP now. You can also import later in Settings.</string>
+    <string name="mix_transfer_open">Open NewPipe</string>
+    <string name="mix_transfer_pick">Choose ZIP</string>
+    <string name="mix_transfer_skip">Skip</string>
+    <string name="mix_replace_title">Replace your MixPipe library?</string>
+    <string name="mix_replace_message">This backup will replace your MixPipe playlists, subscriptions, history and statistics. They will not be merged. You can choose whether to import settings next.\n\nNewPipe will stay unchanged.</string>
+    <string name="mix_replace_ok">Replace library</string>
+</resources>

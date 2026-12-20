@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="160" height="160" role="img" aria-label="MixPipe" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="80" height="80" rx="19" fill="#101329"/>
+  <g transform="translate(-14 -14)">
+  <path stroke="#AA91FF" d="M31,68 V42 C31,34 37,33 41,38 L65,68"/>
+  <path stroke="#6D49D5" d="M47,45.5 L58,59.25"/>
+  <path stroke="#42F5CF" d="M77,68 V42 C77,34 71,33 67,38 L43,68"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MixPipe, 2026-12-20. SPDX-License-Identifier: GPL-3.0-or-later -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#101329" android:pathData="M0,0 H320 V180 H0 Z" />
+    <group android:translateX="16" android:translateY="36">
+        <path android:strokeColor="#AA91FF" android:strokeWidth="8.5"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M31,68 V42 C31,34 37,33 41,38 L65,68" />
+        <path android:strokeColor="#6D49D5" android:strokeWidth="8.5"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M47,45.5 L58,59.25" />
+        <path android:strokeColor="#42F5CF" android:strokeWidth="8.5"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M77,68 V42 C77,34 71,33 67,38 L43,68" />
+    </group>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M115,106 V74 L128,93 L141,74 V106 M152,85 V106 M152,75 v1 M162,85 L178,106 M178,85 L162,106 M190,106 V74 H202 C216,74 216,93 202,93 H190 M222,85 V106 M222,75 v1 M233,116 V85 M233,95 C233,81 252,81 252,95 C252,110 233,110 233,95 M279,104 C269,111 260,105 260,95 C260,81 279,81 279,95 H260" />
+</vector>

@@ -1,0 +1,217 @@
+package org.schabi.newpipe.local.dialog;
+
+import static org.schabi.newpipe.database.playlist.model.PlaylistEntity.DEFAULT_THUMBNAIL_ID;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import org.schabi.newpipe.NewPipeDatabase;
+import org.schabi.newpipe.R;
+import org.schabi.newpipe.database.playlist.PlaylistDuplicatesEntry;
+import org.schabi.newpipe.database.stream.model.StreamEntity;
+import org.schabi.newpipe.local.LocalItemListAdapter;
+import org.schabi.newpipe.local.playlist.LocalPlaylistManager;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.disposables.CompositeDisposable;
+
+public final class PlaylistAppendDialog extends PlaylistDialog {
+    private static final String TAG = PlaylistAppendDialog.class.getCanonicalName();
+
+    private RecyclerView playlistRecyclerView;
+    private LocalItemListAdapter playlistAdapter;
+    private TextView playlistDuplicateIndicator;
+    private SearchView playlistSearch;
+    private View noMatches;
+    private List<PlaylistDuplicatesEntry> allPlaylists = Collections.emptyList();
+
+    private final CompositeDisposable playlistDisposables = new CompositeDisposable();
+
+    /**
+     * Create a new instance of {@link PlaylistAppendDialog}.
+     *
+     * @param streamEntities    a list of {@link StreamEntity} to be added to playlists
+     * @return a new instance of {@link PlaylistAppendDialog}
+     */
+    public static PlaylistAppendDialog newInstance(final List<StreamEntity> streamEntities) {
+        final PlaylistAppendDialog dialog = new PlaylistAppendDialog();
+        dialog.setStreamEntities(streamEntities);
+        return dialog;
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+    // LifeCycle - Creation
+    //////////////////////////////////////////////////////////////////////////*/
+
+    @Override
+    public View onCreateView(@NonNull final LayoutInflater inflater, final ViewGroup container,
+                             final Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.dialog_playlists, container);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        final LocalPlaylistManager playlistManager =
+                new LocalPlaylistManager(NewPipeDatabase.getInstance(requireContext()));
+
+        playlistAdapter = new LocalItemListAdapter(getActivity());
+        playlistAdapter.setSelectedListener(selectedItem -> {
+            final List<StreamEntity> entities = getStreamEntities();
+            if (selectedItem instanceof PlaylistDuplicatesEntry && entities != null) {
+                onPlaylistSelected(playlistManager,
+                        (PlaylistDuplicatesEntry) selectedItem, entities);
+            }
+        });
+
+        playlistRecyclerView = view.findViewById(R.id.playlist_list);
+        playlistRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        playlistRecyclerView.setAdapter(playlistAdapter);
+
+        playlistDuplicateIndicator = view.findViewById(R.id.playlist_duplicate);
+        noMatches = view.findViewById(R.id.playlist_no_matches);
+        playlistSearch = view.findViewById(R.id.playlist_search);
+        playlistSearch.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextChange(final String text) {
+                filterPlaylists(text);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextSubmit(final String text) {
+                playlistSearch.clearFocus();
+                return true;
+            }
+        });
+
+        final View newPlaylistButton = view.findViewById(R.id.newPlaylist);
+        newPlaylistButton.setOnClickListener(ignored -> openCreatePlaylistDialog());
+
+        playlistDisposables.add(playlistManager
+                .getPlaylistDuplicates(getStreamEntities().get(0).getUrl())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(this::onPlaylistsReceived));
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+    // LifeCycle - Destruction
+    //////////////////////////////////////////////////////////////////////////*/
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        playlistSearch.setOnQueryTextListener(null);
+        playlistSearch = null;
+        noMatches = null;
+        playlistDuplicateIndicator = null;
+        allPlaylists = Collections.emptyList();
+        if (playlistAdapter != null) {
+            playlistAdapter.unsetSelectedListener();
+        }
+
+        playlistDisposables.clear();
+        playlistRecyclerView = null;
+        playlistAdapter = null;
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+    // Helper
+    //////////////////////////////////////////////////////////////////////////*/
+
+    /** Display create playlist dialog. */
+    public void openCreatePlaylistDialog() {
+        if (getStreamEntities() == null || !isAdded()) {
+            return;
+        }
+
+        final PlaylistCreationDialog playlistCreationDialog =
+                PlaylistCreationDialog.newInstance(getStreamEntities());
+        // Move the dismissListener to the new dialog.
+        playlistCreationDialog.setOnDismissListener(this.getOnDismissListener());
+        this.setOnDismissListener(null);
+
+        playlistCreationDialog.show(getParentFragmentManager(), TAG);
+        requireDialog().dismiss();
+    }
+
+    private void onPlaylistsReceived(@NonNull final List<PlaylistDuplicatesEntry> playlists) {
+        allPlaylists = playlists;
+        playlistSearch.setVisibility(playlists.isEmpty() ? View.GONE : View.VISIBLE);
+        filterPlaylists(playlistSearch.getQuery().toString());
+    }
+
+    private void filterPlaylists(final String query) {
+        final List<PlaylistDuplicatesEntry> matches = new ArrayList<>();
+        final String term = PlaylistSearch.normalize(query);
+        for (final PlaylistDuplicatesEntry playlist : allPlaylists) {
+            if (term.isEmpty()
+                    || PlaylistSearch.normalize(playlist.getOrderingName()).contains(term)) {
+                matches.add(playlist);
+            }
+        }
+        playlistAdapter.clearStreamItemList();
+        if (!matches.isEmpty()) {
+            playlistAdapter.addItems(matches);
+            playlistRecyclerView.scrollToPosition(0);
+        }
+        noMatches.setVisibility(matches.isEmpty() && !allPlaylists.isEmpty()
+                ? View.VISIBLE : View.GONE);
+        playlistRecyclerView.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);
+        playlistDuplicateIndicator.setVisibility(
+                anyPlaylistContainsDuplicates(matches) ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean anyPlaylistContainsDuplicates(final List<PlaylistDuplicatesEntry> playlists) {
+        return playlists.stream()
+                .anyMatch(playlist -> playlist.getTimesStreamIsContained() > 0);
+    }
+
+    private void onPlaylistSelected(@NonNull final LocalPlaylistManager manager,
+                                    @NonNull final PlaylistDuplicatesEntry playlist,
+                                    @NonNull final List<StreamEntity> streams) {
+
+        final String toastText;
+        if (playlist.getTimesStreamIsContained() > 0) {
+            toastText = getString(R.string.playlist_add_stream_success_duplicate,
+                    playlist.getTimesStreamIsContained());
+        } else {
+            toastText = getString(R.string.playlist_add_stream_success);
+        }
+
+        final Toast successToast = Toast.makeText(getContext(), toastText, Toast.LENGTH_SHORT);
+
+        playlistDisposables.add(manager.appendToPlaylist(playlist.getUid(), streams)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(ignored -> {
+                    successToast.show();
+
+                    if (playlist.getThumbnailStreamId() != null
+                            && playlist.getThumbnailStreamId() == DEFAULT_THUMBNAIL_ID
+                    ) {
+                        playlistDisposables.add(manager
+                                .changePlaylistThumbnail(playlist.getUid(), streams.get(0).getUid(),
+                                        false)
+                                .observeOn(AndroidSchedulers.mainThread())
+                                .subscribe(ignore -> successToast.show()));
+                    }
+                }));
+
+        requireDialog().dismiss();
+    }
+}

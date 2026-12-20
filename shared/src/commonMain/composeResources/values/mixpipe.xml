@@ -1,0 +1,5 @@
+<resources>
+    <string name="mixpipe_about_title">About MixPipe</string>
+    <string name="mixpipe_about">Independent music-focused fork of NewPipe 0.29.3, modified on 20 December 2026 with help from Codex. MixPipe is unaffiliated with TeamNewPipe and NewPipe e.V. Neither endorses it. The links below belong to the original NewPipe project.</string>
+    <string name="mixpipe_license">© NewPipe contributors and NewPipe e.V. Changes © 2026 MixPipe contributors. You may use, modify and redistribute MixPipe under the GNU General Public License, version 3 or later. It comes without warranty.</string>
+</resources>
