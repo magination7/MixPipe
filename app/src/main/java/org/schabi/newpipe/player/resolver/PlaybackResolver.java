@@ -27,7 +27,6 @@ import org.schabi.newpipe.extractor.services.youtube.ItagItem;
 import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.CreationException;
 import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubeOtfDashManifestCreator;
 import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubePostLiveStreamDvrDashManifestCreator;
-import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubeProgressiveDashManifestCreator;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.DeliveryMethod;
 import org.schabi.newpipe.extractor.stream.Stream;
@@ -451,29 +450,13 @@ public interface PlaybackResolver extends Resolver<StreamInfo, MediaSource> {
         final DeliveryMethod deliveryMethod = stream.getDeliveryMethod();
         switch (deliveryMethod) {
             case PROGRESSIVE_HTTP:
-                if ((stream instanceof VideoStream && ((VideoStream) stream).isVideoOnly())
-                        || stream instanceof AudioStream) {
-                    try {
-                        final String manifestString = YoutubeProgressiveDashManifestCreator
-                                .fromProgressiveStreamingUrl(stream.getContent(),
-                                        Objects.requireNonNull(stream.getItagItem()),
-                                        streamInfo.getDuration());
-                        return buildYoutubeManualDashMediaSource(dataSource,
-                                createDashManifest(manifestString, stream), stream, cacheKey,
-                                metadata);
-                    } catch (final CreationException | IOException | NullPointerException e) {
-                        Log.w(TAG, "Error when generating or parsing DASH manifest of "
-                                + "YouTube progressive stream, falling back to a "
-                                + "ProgressiveMediaSource.", e);
-                        return buildYoutubeProgressiveMediaSource(dataSource, stream, cacheKey,
-                                metadata);
-                    }
-                } else {
-                    // Legacy progressive streams, subtitles are handled by
-                    // VideoPlaybackResolver
-                    return buildYoutubeProgressiveMediaSource(dataSource, stream, cacheKey,
-                            metadata);
+                // Keep each VOD response open. Synthesizing DASH from a progressive URL
+                // forces new range requests that can fail with HTTP 403 mid-playback.
+                if (!stream.isUrl()) {
+                    throw new ResolverException("Expected a progressive YouTube URL");
                 }
+                throwResolverExceptionIfUrlNullOrEmpty(stream.getContent());
+                return buildYoutubeProgressiveMediaSource(dataSource, stream, cacheKey, metadata);
             case DASH:
                 // If the content is not a URL, uses the DASH delivery method and if the stream
                 // type of the stream is a video stream, it means the content is an OTF stream
@@ -521,7 +504,7 @@ public interface PlaybackResolver extends Resolver<StreamInfo, MediaSource> {
                         .build());
     }
 
-    static ProgressiveMediaSource buildYoutubeProgressiveMediaSource(
+    private static ProgressiveMediaSource buildYoutubeProgressiveMediaSource(
             final PlayerDataSource dataSource,
             final Stream stream,
             final String cacheKey,

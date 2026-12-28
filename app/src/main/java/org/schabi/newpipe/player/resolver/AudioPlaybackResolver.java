@@ -13,10 +13,8 @@ import com.google.android.exoplayer2.source.MediaSource;
 
 import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.stream.AudioStream;
-import org.schabi.newpipe.extractor.stream.DeliveryMethod;
 import org.schabi.newpipe.extractor.stream.Stream;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
-import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.extractor.stream.VideoStream;
 import org.schabi.newpipe.player.helper.PlayerDataSource;
 import org.schabi.newpipe.player.mediaitem.MediaItemTag;
@@ -95,14 +93,6 @@ public class AudioPlaybackResolver implements PlaybackResolver {
             }
         }
 
-        // An audio-only progressive file needs no synthetic DASH manifest. Keeping the
-        // response open avoids a fresh HTTP request for every few seconds of music.
-        if (stream instanceof AudioStream && info.getService() == ServiceList.YouTube
-                && info.getStreamType() == StreamType.VIDEO_STREAM && stream.isUrl()
-                && stream.getDeliveryMethod() == DeliveryMethod.PROGRESSIVE_HTTP) {
-            return PlaybackResolver.buildYoutubeProgressiveMediaSource(dataSource, stream,
-                    PlaybackResolver.cacheKeyOf(info, stream), tag);
-        }
         try {
             return PlaybackResolver.buildMediaSource(
                     dataSource, stream, info, PlaybackResolver.cacheKeyOf(info, stream), tag);

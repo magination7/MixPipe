@@ -6,8 +6,8 @@
 <p align="center"><strong>Let the next track come in before the last one ends.</strong></p>
 <p align="center">Android 6+ · Crossfade · Volume normalization · Local listening statistics</p>
 <p align="center">
-  <strong><a href="https://github.com/magination7/MixPipe/releases/download/v0.29.3-mix4/MixPipe-0.29.3-mix4.apk">Download MixPipe mix4 for Android (APK)</a></strong><br>
-  <a href="https://github.com/magination7/MixPipe/releases/latest">Release notes and checksums</a> · <a href="https://github.com/magination7/MixPipe/releases/download/v0.29.3-mix4/MixPipe-0.29.3-mix4-source.zip">Matching source ZIP</a> · <a href="LICENSE">GPL-3.0-or-later</a>
+  <strong><a href="https://github.com/magination7/MixPipe/releases/download/v0.29.3-mix5/MixPipe-0.29.3-mix5.apk">Download MixPipe mix5 for Android (APK)</a></strong><br>
+  <a href="https://github.com/magination7/MixPipe/releases/latest">Release notes and checksums</a> · <a href="https://github.com/magination7/MixPipe/releases/download/v0.29.3-mix5/MixPipe-0.29.3-mix5-source.zip">Matching source ZIP</a> · <a href="LICENSE">GPL-3.0-or-later</a>
 </p>
 
 MixPipe is an independent Android fork of [NewPipe 0.29.3](https://github.com/TeamNewPipe/NewPipe/tree/v0.29.3). It blends the last twelve seconds of a song into the next one during background playback. Prefer an instant skip? You can set the two transitions separately.
@@ -43,7 +43,7 @@ We used OpenAI Codex to implement and test the crossfade player and the features
 - **Listening statistics.** Open **Statistics** in the side menu for 7, 30 or 90 days, or all time. See playback time, plays, active days, top channels and most-played tracks. Watch history must be enabled. The overlap between tracks counts once.
 - **Playlist search.** Choose **Add to playlist** and type part of a local playlist name. Searching for `lodz` finds `Łódź`. The existing duplicate indicators still work.
 - **Old music links.** MixPipe follows a replacement supplied by YouTube Music. If an unavailable auto-generated track still points to itself, MixPipe can search YouTube once using the public track title and artist. It accepts a single match from the same Topic channel after checking the title, album, release date and duration. A new "(Instrumental)" suffix is allowed. The original playlist link stays intact. Matching metadata cannot guarantee identical audio.
-- **Playback recovery.** MixPipe prefers progressive audio where supported, refreshes stale playback links and limits retries. After a YouTube audio request returns HTTP 403, the retry can use another available format of the same track. Access restrictions and outages can still stop playback. A rate limit or persistent server failure holds the queue so you can retry later.
+- **Playback recovery.** MixPipe plays progressive YouTube video and audio directly, so the player can keep reading each response without requesting a new segment every few seconds. It refreshes stale playback links and limits retries. After a YouTube audio request returns HTTP 403, the retry can use another available format of the same track. Access restrictions and outages can still stop playback. A rate limit or persistent server failure holds the queue so you can retry later.
 - **Guided transfer.** If the official NewPipe app is installed, MixPipe offers to open it and import a backup you choose.
 
 ### Bring your library

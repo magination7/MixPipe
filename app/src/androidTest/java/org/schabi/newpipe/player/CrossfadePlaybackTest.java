@@ -16,18 +16,26 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.PlaybackException;
+import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
 import com.google.android.exoplayer2.upstream.HttpDataSource;
 
+import org.junit.Assume;
 import org.junit.Test;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.extractor.MediaFormat;
 import org.schabi.newpipe.extractor.ServiceList;
+import org.schabi.newpipe.extractor.services.youtube.ItagItem;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamType;
+import org.schabi.newpipe.extractor.stream.VideoStream;
+import org.schabi.newpipe.player.helper.PlayerDataSource;
 import org.schabi.newpipe.player.playqueue.PlayQueueItem;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
+import org.schabi.newpipe.player.resolver.VideoPlaybackResolver;
+import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.NavigationHelper;
 
@@ -37,6 +45,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
@@ -44,7 +53,7 @@ import io.reactivex.rxjava3.core.Single;
 
 import static org.junit.Assert.assertTrue;
 
-/** Runs on a disposable emulator. No live service or account is needed. */
+/** Runs on a disposable emulator. Network playback requires an explicit youtubeId. */
 public final class CrossfadePlaybackTest {
     private final Instrumentation driver = InstrumentationRegistry.getInstrumentation();
     private final Context context = driver.getTargetContext();
@@ -124,6 +133,99 @@ public final class CrossfadePlaybackTest {
         @Override
         public Single<StreamInfo> getStream() {
             return Single.just(info);
+        }
+    }
+
+    @Test
+    public void progressiveVideoDoesNotRequestDashChunks() throws Exception {
+        final String url = "https://example.invalid/videoplayback?itag=136";
+        final StreamInfo info = new StreamInfo(ServiceList.YouTube.getServiceId(), url, url,
+                StreamType.VIDEO_STREAM, "test-video", "Progressive video", 0);
+        info.setDuration(180);
+        final ItagItem itag = new ItagItem(ItagItem.getItag(136));
+        itag.setBitrate(1000000);
+        itag.setWidth(1280);
+        itag.setHeight(720);
+        itag.setFps(30);
+        itag.setCodec("avc1.4d401f");
+        itag.setInitStart(0);
+        itag.setInitEnd(739);
+        itag.setIndexStart(740);
+        itag.setIndexEnd(1227);
+        itag.setContentLength(22500000L);
+        final VideoStream video = new VideoStream.Builder().setId("136")
+                .setContent(url, true).setMediaFormat(MediaFormat.MPEG_4)
+                .setResolution("720p").setIsVideoOnly(true).setItagItem(itag).build();
+        final PlayerDataSource sources = new PlayerDataSource(context,
+                new DefaultBandwidthMeter.Builder(context).build());
+        info.setVideoOnlyStreams(Collections.singletonList(video));
+        final VideoPlaybackResolver resolver = new VideoPlaybackResolver(context, sources,
+                new VideoPlaybackResolver.QualityResolver() {
+                    @Override
+                    public int getDefaultResolutionIndex(final List<VideoStream> videos) {
+                        return 0;
+                    }
+
+                    @Override
+                    public int getOverrideResolutionIndex(final List<VideoStream> videos,
+                                                          final String quality) {
+                        return 0;
+                    }
+                });
+        assertTrue(resolver.resolve(info) instanceof ProgressiveMediaSource);
+    }
+
+    /** Opt in with -e youtubeId ID on a disposable emulator with an empty media cache. */
+    @Test
+    public void youtubeVideoPlaysPastOneMinuteAndSeeks() throws Exception {
+        final String id = InstrumentationRegistry.getArguments().getString("youtubeId");
+        Assume.assumeTrue(id != null && id.matches("[a-zA-Z0-9_-]{11}"));
+        final long startMs = Long.parseLong(InstrumentationRegistry.getArguments()
+                .getString("startMs", "0"));
+        assertTrue(startMs >= 0 && startMs <= 60000);
+        final String url = "https://www.youtube.com/watch?v=" + id;
+        final StreamInfo info = ExtractorHelper.getStreamInfo(
+                ServiceList.YouTube.getServiceId(), url, true).blockingGet();
+        assertTrue("Use a recording longer than 135 seconds", info.getDuration() > 135);
+        final Intent intent = new Intent(context, PlayerService.class)
+                .setAction(PlayerService.BIND_PLAYER_HOLDER_ACTION);
+        assertTrue(context.bindService(intent, connection, Context.BIND_AUTO_CREATE));
+        try {
+            await("bind", 20000, () -> service != null);
+            driver.runOnMainSync(() -> context.startService(NavigationHelper.getPlayerIntent(
+                    context, PlayerService.class, new SinglePlayQueue(info, startMs),
+                    PlayerIntentType.AllOthers).putExtra(Player.RESUME_PLAYBACK, false)));
+            await("player ready", 10000, () -> {
+                player = service.getPlayer();
+                return player != null && player.getPlayQueue() != null
+                        && player.getExoPlayer() != null;
+            });
+            // The service starts in audio-only mode without a visible detail fragment.
+            driver.runOnMainSync(() -> player.useVideoAndSubtitles(true));
+            await("video started", 45000, () -> player.isPlaying()
+                    && player.getExoPlayer().getVideoFormat() != null
+                    && player.getExoPlayer().getAudioFormat() != null);
+            driver.runOnMainSync(() -> assertTrue("started at the requested position",
+                    Math.abs(player.getExoPlayer().getCurrentPosition() - startMs) < 4000));
+            await("continuous playback past 75 seconds", 180000,
+                    () -> player.isPlaying() && player.getExoPlayer().getCurrentPosition() >= 75000
+                            && player.getPlayQueue().getIndex() == 0
+                            && player.getExoPlayer().getVideoFormat() != null
+                            && player.getExoPlayer().getAudioFormat() != null);
+            driver.runOnMainSync(() -> player.seekTo(120000));
+            await("continued after seeking to two minutes", 35000,
+                    () -> player.isPlaying() && player.getExoPlayer().getCurrentPosition() >= 125000
+                            && player.getPlayQueue().getIndex() == 0
+                            && player.getExoPlayer().getVideoFormat() != null
+                            && player.getExoPlayer().getAudioFormat() != null);
+        } finally {
+            driver.runOnMainSync(() -> {
+                if (player != null) {
+                    player.pause();
+                }
+                context.unbindService(connection);
+                context.stopService(new Intent(context, PlayerService.class));
+            });
         }
     }
 
